@@ -12,6 +12,8 @@ define run
 	--workdir "$(CURDIR)"
 endef
 
+.DELETE_ON_ERROR:
+
 .PHONY: all
 all: build
 
@@ -40,24 +42,25 @@ $(LOVE): $(LOVE_APPIMAGE)
 
 FENNELFILES := $(filter-out src/dev.fnl, $(wildcard src/*.fnl))
 LUAFILES := conf.lua
-ASSETFILES := $(wildcard assets/*.ttf)
+ASSETFILES := $(wildcard assets/*)
+
 OUTDIR := out
 
-OUTFILES := \
-	$(patsubst src/%.fnl,$(OUTDIR)/%.lua,$(FENNELFILES)) \
-	$(patsubst %.lua,$(OUTDIR)/%.lua,$(LUAFILES)) \
-	$(patsubst %,$(OUTDIR)/%,$(ASSETFILES))
+FENNELOUT := $(patsubst src/%.fnl,$(OUTDIR)/%.lua,$(FENNELFILES))
+
+COPYFILES = $(LUAFILES) $(ASSETFILES)
+COPYOUT := $(COPYFILES:%=$(OUTDIR)/%)
 
 FENNEL_FLAGS := --correlate --use-bit-lib --add-macro-path src/release/?.fnlm
 
 .PHONY: build
-build: $(OUTFILES)
+build: $(FENNELOUT) $(COPYOUT)
 
 $(OUTDIR)/%.lua: src/%.fnl
-	install -d -m 0755 $(shell dirname $@)
+	install -d -m 0755 $(@D)
 	$(run) $(IMAGE) fennel $(FENNEL_FLAGS) --compile $< > $@
 
-$(OUTDIR)/%: %
+$(COPYOUT): $(OUTDIR)/%: %
 	install -D -m 0644 $< $@
 
 .PHONY: clean
@@ -97,7 +100,7 @@ fnlfmt:
 	@exec $(run) $(IMAGE) fnlfmt /dev/stdin
 
 $(LUALS_CACHE):
-	install -d -m 0755 $(LUALS_CACHE)
+	install -d -m 0755 $@
 
 LUALS_CACHE_ARGS := --env=LUALS_CACHE="$(LUALS_CACHE)" --volume="$(LUALS_CACHE):$(LUALS_CACHE):z"
 .PHONY: lua-language-server
