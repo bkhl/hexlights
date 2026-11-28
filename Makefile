@@ -5,17 +5,6 @@ RUNNER := podman
 LOVE_VERSION := 11.5
 FENNEL_VERSION := 1.6.1
 
-
-FENNELFILES := $(filter-out src/dev.fnl, $(wildcard src/*.fnl))
-LUAFILES := conf.lua
-ASSETFILES := $(wildcard assets/*.ttf)
-OUTDIR := out
-
-OUTFILES := \
-	$(patsubst src/%.fnl,$(OUTDIR)/%.lua,$(FENNELFILES)) \
-	$(patsubst %.lua,$(OUTDIR)/%.lua,$(LUAFILES)) \
-	$(patsubst %,$(OUTDIR)/%,$(ASSETFILES))
-
 define run
 	$(RUNNER) run --rm --interactive $(if $(MAKE_TERMOUT),--tty,) \
 	--network=none \
@@ -49,6 +38,16 @@ $(LOVE): $(LOVE_APPIMAGE)
 ################################################################
 # Release build
 
+FENNELFILES := $(filter-out src/dev.fnl, $(wildcard src/*.fnl))
+LUAFILES := conf.lua
+ASSETFILES := $(wildcard assets/*.ttf)
+OUTDIR := out
+
+OUTFILES := \
+	$(patsubst src/%.fnl,$(OUTDIR)/%.lua,$(FENNELFILES)) \
+	$(patsubst %.lua,$(OUTDIR)/%.lua,$(LUAFILES)) \
+	$(patsubst %,$(OUTDIR)/%,$(ASSETFILES))
+
 FENNEL_FLAGS := --correlate --use-bit-lib --add-macro-path src/release/?.fnlm
 
 .PHONY: build
@@ -76,7 +75,6 @@ LOVE_APPIMAGE := lib/love-$(LOVE_VERSION)-x86_64.AppImage
 $(LOVE_APPIMAGE):
 	curl -sSL https://github.com/love2d/love/releases/download/$(LOVE_VERSION)/love-$(LOVE_VERSION)-x86_64.AppImage -o $@
 	chmod +x $@
-
 
 LIB += lib/fennel.lua
 lib/fennel.lua:
