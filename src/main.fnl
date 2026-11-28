@@ -1,6 +1,6 @@
 (import-macros {: when-dev} :build)
 
-(local fennel (require "lib.fennel"))
+(local fennel (require :lib.fennel))
 
 (local context {})
 
