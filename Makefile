@@ -1,25 +1,42 @@
-DEV_IMAGE := localhost/hexlights-dev:latest
+IMAGE := localhost/hexlights-dev:latest
+
+RUNNER := podman
 
 LOVE_VERSION := 11.5
 FENNEL_VERSION := 1.6.1
 
-LUALS_IMAGE := ghcr.io/bkhl/tool-images/lua-language-server:latest
-LUALS_CACHE := $(or $(XDG_RUNTIME_DIR),$(TMPDIR),/tmp)/lua-language-server/$(notdir $(CURDIR))
+
+FENNELFILES := $(filter-out src/dev.fnl, $(wildcard src/*.fnl))
+LUAFILES := conf.lua
+ASSETFILES := $(wildcard assets/*.ttf)
+OUTDIR := out
+
+OUTFILES := \
+	$(patsubst src/%.fnl,$(OUTDIR)/%.lua,$(FENNELFILES)) \
+	$(patsubst %.lua,$(OUTDIR)/%.lua,$(LUAFILES)) \
+	$(patsubst %,$(OUTDIR)/%,$(ASSETFILES))
 
 define run
-	podman run --rm --interactive $(if $(MAKE_TERMOUT),--tty,) \
+	$(RUNNER) run --rm --interactive $(if $(MAKE_TERMOUT),--tty,) \
 	--network=none \
 	--volume="$(CURDIR):$(CURDIR):ro,z" \
 	--workdir "$(CURDIR)"
 endef
 
-dev_image:
-	podman build --file Containerfile --tag $(DEV_IMAGE) $(shell mktemp -d)
+.PHONY: all
+all: build
 
-LOVE_APPIMAGE := lib/love-$(LOVE_VERSION)-x86_64.AppImage
-$(LOVE_APPIMAGE):
-	curl -sSL https://github.com/love2d/love/releases/download/$(LOVE_VERSION)/love-$(LOVE_VERSION)-x86_64.AppImage -o $@
-	chmod +x $@
+
+################################################################
+# Development container image
+
+.PHONY: image
+image:
+	$(RUNNER) build --file Containerfile --build-arg=FENNEL_VERSION=$(FENNEL_VERSION) --tag $(IMAGE) $(shell mktemp -d)
+
+
+################################################################
+# Löve binary
 
 LOVE := lib/love-$(LOVE_VERSION)/AppRun
 LIB += $(LOVE)
@@ -28,24 +45,61 @@ $(LOVE): $(LOVE_APPIMAGE)
 	rm -rf lib/love-$(LOVE_VERSION) && mv lib/squashfs-root lib/love-$(LOVE_VERSION)
 	touch $@
 
+
+################################################################
+# Release build
+
+FENNEL_FLAGS := --correlate --use-bit-lib --add-macro-path src/release/?.fnlm
+
+.PHONY: build
+build: $(OUTFILES)
+
+$(OUTDIR)/%.lua: src/%.fnl
+	install -d -m 0755 $(shell dirname $@)
+	$(run) $(IMAGE) fennel $(FENNEL_FLAGS) --compile $< > $@
+
+$(OUTDIR)/%: %
+	install -D -m 0644 $< $@
+
+.PHONY: clean
+clean:
+	rm -rf $(OUTDIR)
+
+
+################################################################
+# Development tools
+
+LUALS_IMAGE := ghcr.io/bkhl/tool-images/lua-language-server:latest
+LUALS_CACHE := $(or $(XDG_RUNTIME_DIR),$(TMPDIR),/tmp)/lua-language-server/$(notdir $(CURDIR))
+
+LOVE_APPIMAGE := lib/love-$(LOVE_VERSION)-x86_64.AppImage
+$(LOVE_APPIMAGE):
+	curl -sSL https://github.com/love2d/love/releases/download/$(LOVE_VERSION)/love-$(LOVE_VERSION)-x86_64.AppImage -o $@
+	chmod +x $@
+
+
 LIB += lib/fennel.lua
 lib/fennel.lua:
 	curl -sSL https://fennel-lang.org/downloads/fennel-$(FENNEL_VERSION).lua -o $@
 
-.PHONY: run
-run: $(LIB)
+.PHONY: run_dev
+run_dev: $(LIB)
 	$(LOVE) $(CURDIR)
+
+.PHONY: run_release
+run_release: build $(LOVE)
+	$(LOVE) $(OUTDIR)
 
 .PHONY: fennel-ls
 fennel-ls:
-	@exec $(run) $(DEV_IMAGE) fennel-ls
+	@exec $(run) $(IMAGE) fennel-ls
 
 .PHONY: fnlfmt
 fnlfmt:
-	@exec $(run) $(DEV_IMAGE) fnlfmt /dev/stdin
+	@exec $(run) $(IMAGE) fnlfmt /dev/stdin
 
 $(LUALS_CACHE):
-	mkdir -p $(LUALS_CACHE)
+	install -d -m 0755 $(LUALS_CACHE)
 
 LUALS_CACHE_ARGS := --env=LUALS_CACHE="$(LUALS_CACHE)" --volume="$(LUALS_CACHE):$(LUALS_CACHE):z"
 .PHONY: lua-language-server

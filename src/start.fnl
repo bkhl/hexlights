@@ -2,7 +2,7 @@
 
 (local palette (require :palette))
 
-(local font (love.graphics.newFont "assets/Kenney Future Square.ttf" 48))
+(local font (love.graphics.newFont "assets/Kenney_Future_Square.ttf" 48))
 
 (local blink-interval .4)
 
