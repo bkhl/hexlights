@@ -7,11 +7,11 @@
     (if ok
         (do
           (set context.mode new)
-          (print (.. "Reloaded " context.mode-name))))))
+          (print (.. "Reloaded: " context.mode-name))))))
 
 (fn reset! [context]
   (set context.state (context.mode.init))
-  (print (.. "Reset state of " context.mode-name)))
+  (print (.. "Reset: " context.mode-name)))
 
 (fn keypressed [context key]
   (case key
