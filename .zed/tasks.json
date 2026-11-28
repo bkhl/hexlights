@@ -1,0 +1,7 @@
+[
+  {
+    "label": "Run",
+    "command": "make",
+    "args": ["run_dev"],
+  },
+]
