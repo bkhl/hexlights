@@ -8,15 +8,14 @@
 ;; Since we can't know which module needs to be reloaded, we rely on the user
 ;; doing a ,reload foo in the repl.
 
+(local palette (require :palette))
+
 (local text "Press escape to quit.
 Press space to return to the previous mode.")
 
 (local font (love.graphics.setNewFont 16))
 
 (fn draw [state]
-  (love.graphics.setFont font)
-  (love.graphics.clear 0.34 0.61 0.86)
-  (love.graphics.setColor 0.9 0.9 0.9)
   (love.graphics.print text 15 10)
   (love.graphics.print state.message 10 60)
   (love.graphics.print state.traceback 15 125))
@@ -33,6 +32,9 @@ Press space to return to the previous mode.")
     _ message))
 
 (fn init [old-mode message traceback]
+  (love.graphics.setFont font)
+  (love.graphics.setBackgroundColor palette.dark-red)
+  (love.graphics.setColor palette.white)
   (print message)
   (print traceback)
   {: old-mode :message (color-message message) : traceback})

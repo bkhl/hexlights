@@ -16,9 +16,7 @@
 (fn handle-error [err]
   (if (= context.mode-name :error)
       (.. (tostring err) "\n" (fennel.traceback))
-      (do
-        (context.switch :error context.mode-name err (fennel.traceback) nil)
-        nil)))
+      (context.switch :error context.mode-name err (fennel.traceback))))
 
 (fn handle-callback-result [ok ...]
   (if ok
@@ -29,12 +27,11 @@
   (case (. context.mode event)
     f (handle-callback-result (xpcall f handle-error context.state ...))))
 
-(fn love.update [dt]
-  (when context.mode.update
-    (call-mode-callback :update dt)))
+(fn love.update [...]
+  (call-mode-callback :update ...))
 
-(fn love.draw []
-  (call-mode-callback :draw))
+(fn love.draw [...]
+  (call-mode-callback :draw ...))
 
 (fn love.keypressed [key code isrepeat]
   (when-dev ((. (require :dev) :keypressed) context key))
@@ -42,3 +39,6 @@
       (love.event.quit)
       (not isrepeat)
       (call-mode-callback :keypressed key code)))
+
+(fn love.gamepadpressed [...]
+  (call-mode-callback :gamepadpressed ...))

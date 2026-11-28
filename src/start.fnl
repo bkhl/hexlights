@@ -1,12 +1,10 @@
 ;; Start screen
 
-(local fennel (require :lib.fennel))
-
 (local palette (require :palette))
 
 (local font (love.graphics.newFont "assets/Kenney Future Square.ttf" 48))
 
-(local blink-interval 0.4)
+(local blink-interval .4)
 
 (fn init []
   (love.graphics.setFont font)
@@ -24,4 +22,8 @@
     (set state.blink-timer 0)
     (set state.blink (not state.blink))))
 
-{: init : draw : update}
+(fn gamepadpressed [_state _joystick button]
+  (case button
+    :a :game))
+
+{: init : draw : update : gamepadpressed}
