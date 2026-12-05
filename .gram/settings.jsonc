@@ -3,7 +3,6 @@
     "Fennel": {
       "enable_language_server": true,
       "language_servers": ["fennel-ls"],
-      "format_on_save": "on",
       "formatter": {
         "external": {
           "command": "make",
