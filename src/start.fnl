@@ -23,7 +23,7 @@
     (set state.blink (not state.blink))))
 
 (fn gamepadpressed [_state {: button}]
-  (case button
-    :a :game))
+  ;; TODO: Record pressed button so buttons tapped between frames are not missed.
+  (case button :a {:new-mode :game}))
 
 {: init : draw : update : gamepadpressed}
