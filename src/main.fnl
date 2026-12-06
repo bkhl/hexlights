@@ -1,6 +1,6 @@
 (import-macros {: when-dev} :build)
 
-(local error (require :error))
+(local crash (require :crash))
 
 (local context {})
 
@@ -19,7 +19,7 @@
         {: new-mode} (context.switch new-mode))))
 
 (fn love.errorhandler [...]
-  (error.handler ...))
+  (crash.handler ...))
 
 (fn love.draw []
   (call-mode-callback :draw))
