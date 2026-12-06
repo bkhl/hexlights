@@ -8,7 +8,7 @@
                                            3))
 
 (fn tile-quad [n]
-  (love.graphics.newQuad (* n 32) 0 32 42))
+  (love.graphics.newQuad (* n 32) 0 32 42 32 42))
 
 (local tile-quads {:dark (tile-quad 0)
                    :light (tile-quad 1)
