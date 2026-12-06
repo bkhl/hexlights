@@ -20,7 +20,7 @@ Press space to return to the previous mode.")
   (love.graphics.print state.message 10 60)
   (love.graphics.print state.traceback 15 125))
 
-(fn keypressed [state key]
+(fn keypressed [state {: key}]
   (case key
     :escape (love.event.quit)
     :space state.old-mode))
@@ -31,7 +31,7 @@ Press space to return to the previous mode.")
     (pre selected post) [[1 1 1] pre [1 0.2 0.2] selected [1 1 1] post]
     _ message))
 
-(fn init [old-mode message traceback]
+(fn init [{: old-mode : message : traceback}]
   (love.graphics.setFont font)
   (love.graphics.setBackgroundColor palette.dark-red)
   (love.graphics.setColor palette.white)

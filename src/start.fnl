@@ -16,13 +16,13 @@
   (when state.blink
     (love.graphics.printf "Press A to start" 220 140 200 "center")))
 
-(fn update [state dt]
+(fn update [state {: dt}]
   (set state.blink-timer (+ state.blink-timer dt))
   (when (<= blink-interval state.blink-timer)
     (set state.blink-timer 0)
     (set state.blink (not state.blink))))
 
-(fn gamepadpressed [_state _joystick button]
+(fn gamepadpressed [_state {: button}]
   (case button
     :a :game))
 
