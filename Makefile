@@ -4,6 +4,7 @@ RUNNER := podman
 
 LOVE_VERSION := 11.5
 FENNEL_VERSION := 1.6.1
+LUME_VERSION := 2.3.0
 
 define run
 	$(RUNNER) run --rm --interactive $(if $(MAKE_TERMOUT),--tty,) \
@@ -27,7 +28,12 @@ image:
 
 
 ################################################################
-# Löve binary
+# Dependencies
+
+LOVE_APPIMAGE := lib/love-$(LOVE_VERSION)-x86_64.AppImage
+$(LOVE_APPIMAGE):
+	curl -sSL https://github.com/love2d/love/releases/download/$(LOVE_VERSION)/love-$(LOVE_VERSION)-x86_64.AppImage -o $@
+	chmod +x $@
 
 LOVE := lib/love-$(LOVE_VERSION)/AppRun
 LIB += $(LOVE)
@@ -35,6 +41,10 @@ $(LOVE): $(LOVE_APPIMAGE)
 	cd lib && ./$(notdir $<) --appimage-extract
 	rm -rf lib/love-$(LOVE_VERSION) && mv lib/squashfs-root lib/love-$(LOVE_VERSION)
 	touch $@
+
+LIB += lib/fennel.lua
+lib/fennel.lua:
+	curl -sSL https://fennel-lang.org/downloads/fennel-$(FENNEL_VERSION).lua -o $@
 
 
 ################################################################
@@ -74,14 +84,6 @@ clean:
 LUALS_IMAGE := ghcr.io/bkhl/tool-images/lua-language-server:latest
 LUALS_CACHE := $(or $(XDG_RUNTIME_DIR),$(TMPDIR),/tmp)/lua-language-server/$(notdir $(CURDIR))
 
-LOVE_APPIMAGE := lib/love-$(LOVE_VERSION)-x86_64.AppImage
-$(LOVE_APPIMAGE):
-	curl -sSL https://github.com/love2d/love/releases/download/$(LOVE_VERSION)/love-$(LOVE_VERSION)-x86_64.AppImage -o $@
-	chmod +x $@
-
-LIB += lib/fennel.lua
-lib/fennel.lua:
-	curl -sSL https://fennel-lang.org/downloads/fennel-$(FENNEL_VERSION).lua -o $@
 
 .PHONY: run_dev
 run_dev: $(LIB)
