@@ -1,6 +1,6 @@
-(import-macros {: when-dev} :build)
+(import-macros {: when-dev : traceback} :build)
 
-(local fennel (require :lib.fennel))
+(local error (require :error))
 
 (local context {})
 
@@ -24,7 +24,7 @@
                                       #(when (not= context.mode-name :error)
                                          (context.switch :error
                                                          context.mode-name $
-                                                         (fennel.traceback)))))))
+                                                         (traceback)))))))
 
 (fn love.draw []
   (call-mode-callback :draw))

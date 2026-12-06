@@ -1,3 +1,5 @@
 (fn when-dev [...] nil)
 
-{: when-dev}
+(fn traceback [] `(debug.traceback))
+
+{: when-dev : traceback}
