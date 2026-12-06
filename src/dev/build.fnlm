@@ -1,5 +1,5 @@
 (fn when-dev [...] `(do ,...))
 
-(fn traceback [] `((. (require :lib.fennel) :traceback)))
+(fn traceback [...] `((. (require :lib.fennel) :traceback) ,...))
 
 {: when-dev : traceback}
