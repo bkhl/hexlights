@@ -1,5 +1,10 @@
+(fn if-dev [_ ...]
+  `(do
+     ,...))
+
 (fn when-dev [...] nil)
 
-(fn traceback [...] `(debug.traceback ,...))
+(fn traceback [...]
+  `(debug.traceback ,...))
 
-{: when-dev : traceback}
+{: if-dev : when-dev : traceback}

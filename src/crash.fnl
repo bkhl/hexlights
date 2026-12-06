@@ -1,6 +1,6 @@
 ;; Error handler
 
-(import-macros {: traceback} :build)
+(import-macros {: if-dev : traceback} :build)
 
 (local palette (require :palette))
 (local {: startswith} (require :util))
@@ -67,14 +67,18 @@
 (fn handler [message]
   (fn find-error-level [n]
     (let [frame-info (debug.getinfo n "S")]
-      (case frame-info.source
-        (where source
+      (case frame-info
+        nil 1
+        (where {: source}
                (or (= source crash-source)
                    (startswith source "=[love \"boot.lua\"]")))
         (find-error-level (+ n 1))
         _ n)))
 
-  (let [level (find-error-level 1)
+  (let [level (+ (find-error-level 1)
+                 ;; debug.traceback counts from the caller's frame, but
+                 ;; fennel.traceback counts from its own
+                 (if-dev 0 -1))
         trace (traceback (.. "error: " (tostring message)) level)]
     (print trace)
     (when (ensure-window)
