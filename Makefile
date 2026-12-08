@@ -85,12 +85,12 @@ LUALS_IMAGE := ghcr.io/bkhl/tool-images/lua-language-server:latest
 LUALS_CACHE := $(or $(XDG_RUNTIME_DIR),$(TMPDIR),/tmp)/lua-language-server/$(notdir $(CURDIR))
 
 
-.PHONY: run_dev
-run_dev: $(LIB)
+.PHONY: run-dev
+run-dev: $(LIB)
 	$(LOVE) $(CURDIR)
 
-.PHONY: run_release
-run_release: build $(LOVE)
+.PHONY: run-release
+release: build $(LOVE)
 	$(LOVE) $(OUTDIR)
 
 .PHONY: fennel-ls

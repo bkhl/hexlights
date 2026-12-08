@@ -2,6 +2,6 @@
   {
     "label": "Run",
     "command": "make",
-    "args": ["run_dev"],
+    "args": ["run-dev"],
   },
 ]
