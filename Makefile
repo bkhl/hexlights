@@ -4,7 +4,6 @@ RUNNER := podman
 
 LOVE_VERSION := 11.5
 FENNEL_VERSION := 1.6.1
-LUME_VERSION := 2.3.0
 
 define run
 	$(RUNNER) run --rm --interactive $(if $(MAKE_TERMOUT),--tty,) \
