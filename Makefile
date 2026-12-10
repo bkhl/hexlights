@@ -90,9 +90,10 @@ build: $(FENNELOUT) $(COPYOUT)
 $(OUTDIR):
 	mkdir -p $@
 
-$(OUTDIR)/main.lua: src/hexlights.fnl
-$(filter-out $(OUTDIR)/main.lua,$(FENNELOUT)): $(OUTDIR)/%.lua: src/%.fnl
-$(FENNELOUT): | $(OUTDIR)
+$(OUTDIR)/main.lua: src/hexlights.fnl | $(OUTDIR)
+	$(run) $(IMAGE) fennel $(FENNEL_FLAGS) --compile $< > $@
+
+$(OUTDIR)/%.lua: src/%.fnl | $(OUTDIR)
 	$(run) $(IMAGE) fennel $(FENNEL_FLAGS) --compile $< > $@
 
 $(COPYOUT): $(OUTDIR)/%: %
