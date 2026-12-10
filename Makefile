@@ -4,6 +4,8 @@ RUNNER := podman
 
 LOVE_VERSION := 11.5
 FENNEL_VERSION := 1.6.1
+FENNEL_LS_VERSION := main
+FNLFMT_VERSION := 0.4.0
 FAITH_VERSION := 0.2.1
 
 define run
@@ -18,13 +20,20 @@ endef
 .PHONY: all
 all: build
 
+.PHONY: clean
+clean: clean-release clean-deps
+
 
 ################################################################
 # Development container image
 
 .PHONY: image
 image:
-	$(RUNNER) build --file Containerfile --build-arg=FENNEL_VERSION=$(FENNEL_VERSION) --tag $(IMAGE) $(shell mktemp -d)
+	$(RUNNER) build --file Containerfile \
+	--build-arg=FENNEL_VERSION=$(FENNEL_VERSION) \
+	--build-arg=FENNEL_LS_VERSION=$(FENNEL_LS_VERSION) \
+	--build-arg=FNLFMT_VERSION=$(FNLFMT_VERSION) \
+	--tag $(IMAGE)
 
 
 ################################################################
@@ -49,6 +58,10 @@ lib/fennel.lua:
 LIB += lib/faith.fnl
 lib/faith.fnl:
 	curl -sSL https://git.sr.ht/~technomancy/faith/blob/$(FAITH_VERSION)/faith.fnl -o $@
+
+.PHONY: clean-deps
+clean-deps:
+	rm -rf lib
 
 
 ################################################################
@@ -77,8 +90,8 @@ $(OUTDIR)/%.lua: src/%.fnl
 $(COPYOUT): $(OUTDIR)/%: %
 	install -D -m 0644 $< $@
 
-.PHONY: clean
-clean:
+.PHONY: clean-release
+clean-release:
 	rm -rf $(OUTDIR)
 
 
