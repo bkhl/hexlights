@@ -50,8 +50,9 @@ $(LOVE_APPIMAGE): | lib
 LOVE := lib/love-$(LOVE_VERSION)/AppRun
 LIB += $(LOVE)
 $(LOVE): $(LOVE_APPIMAGE)
-	cd lib && ./$(notdir $<) --appimage-extract
-	rm -rf lib/love-$(LOVE_VERSION) && mv lib/squashfs-root lib/love-$(LOVE_VERSION)
+	env -C lib ./$(notdir $<) --appimage-extract
+	rm -rf lib/love-$(LOVE_VERSION)
+	mv lib/squashfs-root lib/love-$(LOVE_VERSION)
 	touch $@
 
 LIB += lib/fennel.lua
