@@ -39,9 +39,12 @@ image:
 ################################################################
 # Dependencies
 
+lib:
+	mkdir -p $@
+
 LOVE_APPIMAGE := lib/love-$(LOVE_VERSION)-x86_64.AppImage
-$(LOVE_APPIMAGE):
-	curl -sSL https://github.com/love2d/love/releases/download/$(LOVE_VERSION)/love-$(LOVE_VERSION)-x86_64.AppImage -o $@
+$(LOVE_APPIMAGE): | lib
+	curl -sSLf https://github.com/love2d/love/releases/download/$(LOVE_VERSION)/love-$(LOVE_VERSION)-x86_64.AppImage -o $@
 	chmod +x $@
 
 LOVE := lib/love-$(LOVE_VERSION)/AppRun
@@ -52,12 +55,12 @@ $(LOVE): $(LOVE_APPIMAGE)
 	touch $@
 
 LIB += lib/fennel.lua
-lib/fennel.lua:
-	curl -sSL https://fennel-lang.org/downloads/fennel-$(FENNEL_VERSION).lua -o $@
+lib/fennel.lua: | lib
+	curl -sSLf https://fennel-lang.org/downloads/fennel-$(FENNEL_VERSION).lua -o $@
 
 LIB += lib/faith.fnl
-lib/faith.fnl:
-	curl -sSL https://git.sr.ht/~technomancy/faith/blob/$(FAITH_VERSION)/faith.fnl -o $@
+lib/faith.fnl: | lib
+	curl -sSLf https://git.sr.ht/~technomancy/faith/blob/$(FAITH_VERSION)/faith.fnl -o $@
 
 .PHONY: clean-deps
 clean-deps:
