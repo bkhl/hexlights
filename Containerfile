@@ -11,7 +11,7 @@ git clone https://git.sr.ht/~xerool/fennel-ls /fennel-ls
 make -C /fennel-ls LUA=luajit
 
 git clone https://git.sr.ht/~technomancy/fnlfmt /fnlfmt
-LUA=lua5.3 make -C /fnlfmt LUA=luajit FENNEL="luajit ./fennel"
+make -C /fnlfmt LUA=luajit FENNEL="luajit ./fennel"
 
 mkdir /fennel
 curl -sSL https://fennel-lang.org/downloads/fennel-${FENNEL_VERSION} -o /fennel/fennel
