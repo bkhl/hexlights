@@ -6,7 +6,7 @@ local fennel = require("fennel")
 
 debug.traceback = fennel.traceback
 
-fennel.path = "?.fnl;?/init.fnl;src/?.fnl;src/?/init.fnl;lib/?.fnl;lib/?/init.fnl"
+fennel.path = "src/?.fnl;src/?/init.fnl;lib/?.fnl;lib/?/init.fnl"
 fennel["macro-path"] = "src/dev/?.fnlm;src/dev/?/init.fnlm"
 
 local searcher = fennel["make-searcher"]({ correlate = true })
@@ -20,4 +20,4 @@ table.insert(package.loaders, function(name)
     return loader, extra
 end)
 
-require("src.main")
+require("hexlights")

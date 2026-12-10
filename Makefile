@@ -76,7 +76,8 @@ ASSETFILES := $(wildcard assets/*)
 
 OUTDIR := out
 
-FENNELOUT := $(patsubst src/%.fnl,$(OUTDIR)/%.lua,$(FENNELFILES))
+FENNELOUT := $(patsubst $(OUTDIR)/hexlights.lua,$(OUTDIR)/main.lua, \
+	$(patsubst src/%.fnl,$(OUTDIR)/%.lua,$(FENNELFILES)))
 
 COPYFILES = $(LUAFILES) $(ASSETFILES)
 COPYOUT := $(COPYFILES:%=$(OUTDIR)/%)
@@ -86,8 +87,12 @@ FENNEL_FLAGS := --correlate --use-bit-lib --add-macro-path "src/release/?.fnlm;s
 .PHONY: build
 build: $(FENNELOUT) $(COPYOUT)
 
-$(OUTDIR)/%.lua: src/%.fnl
-	install -d -m 0755 $(@D)
+$(OUTDIR):
+	mkdir -p $@
+
+$(OUTDIR)/main.lua: src/hexlights.fnl
+$(filter-out $(OUTDIR)/main.lua,$(FENNELOUT)): $(OUTDIR)/%.lua: src/%.fnl
+$(FENNELOUT): | $(OUTDIR)
 	$(run) $(IMAGE) fennel $(FENNEL_FLAGS) --compile $< > $@
 
 $(COPYOUT): $(OUTDIR)/%: %
@@ -113,7 +118,7 @@ run-dev: $(LIB)
 	$(LOVE) $(CURDIR)
 
 .PHONY: run-release
-release: build $(LOVE)
+run-release: build $(LOVE)
 	$(LOVE) $(OUTDIR)
 
 .PHONY: fennel-ls
