@@ -1,11 +1,13 @@
 -- main.lua for development mode
 
-local fennel = require("lib.fennel")
+package.path = 'lib/?.lua;lib/?/init.lua;' .. package.path
+
+local fennel = require("fennel")
 
 debug.traceback = fennel.traceback
 
-fennel.path = "src/?.fnl;?.fnl"
-fennel["macro-path"] = "src/dev/?.fnlm"
+fennel.path = "src/?.fnl;src/?/init.fnl;lib/?.fnl;lib/?/init.fnl"
+fennel["macro-path"] = "src/dev/?.fnlm;src/dev/?/init.fnlm"
 
 local searcher = fennel["make-searcher"]({ correlate = true })
 package.loaded["fennel-modules"] = {}

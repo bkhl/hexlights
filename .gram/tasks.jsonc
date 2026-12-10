@@ -4,4 +4,9 @@
     "command": "make",
     "args": ["run-dev"],
   },
+  {
+    "label": "Test",
+    "command": "make",
+    "args": ["test"],
+  },
 ]

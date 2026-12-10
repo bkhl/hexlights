@@ -4,6 +4,7 @@ RUNNER := podman
 
 LOVE_VERSION := 11.5
 FENNEL_VERSION := 1.6.1
+FAITH_VERSION := 0.2.1
 
 define run
 	$(RUNNER) run --rm --interactive $(if $(MAKE_TERMOUT),--tty,) \
@@ -41,6 +42,14 @@ $(LOVE): $(LOVE_APPIMAGE)
 	rm -rf lib/love-$(LOVE_VERSION) && mv lib/squashfs-root lib/love-$(LOVE_VERSION)
 	touch $@
 
+LIB += lib/fennel.lua
+lib/fennel.lua:
+	curl -sSL https://fennel-lang.org/downloads/fennel-$(FENNEL_VERSION).lua -o $@
+
+LIB += lib/faith.fnl
+lib/faith.fnl:
+	curl -sSL https://git.sr.ht/~technomancy/faith/blob/$(FAITH_VERSION)/faith.fnl -o $@
+
 
 ################################################################
 # Release build
@@ -56,7 +65,7 @@ FENNELOUT := $(patsubst src/%.fnl,$(OUTDIR)/%.lua,$(FENNELFILES))
 COPYFILES = $(LUAFILES) $(ASSETFILES)
 COPYOUT := $(COPYFILES:%=$(OUTDIR)/%)
 
-FENNEL_FLAGS := --correlate --use-bit-lib --add-macro-path src/release/?.fnlm
+FENNEL_FLAGS := --correlate --use-bit-lib --add-macro-path "src/release/?.fnlm;src/release/?/init.fnlm"
 
 .PHONY: build
 build: $(FENNELOUT) $(COPYOUT)
@@ -79,6 +88,9 @@ clean:
 LUALS_IMAGE := ghcr.io/bkhl/tool-images/lua-language-server:latest
 LUALS_CACHE := $(or $(XDG_RUNTIME_DIR),$(TMPDIR),/tmp)/lua-language-server/$(notdir $(CURDIR))
 
+.PHONY: test
+test: $(LIB)
+	$(LOVE) test $(ARGS)
 
 .PHONY: run-dev
 run-dev: $(LIB)
