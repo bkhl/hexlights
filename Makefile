@@ -45,7 +45,7 @@ lib:
 LOVE_APPIMAGE := lib/love-$(LOVE_VERSION)-x86_64.AppImage
 $(LOVE_APPIMAGE): | lib
 	curl -sSLf https://github.com/love2d/love/releases/download/$(LOVE_VERSION)/love-$(LOVE_VERSION)-x86_64.AppImage -o $@
-	chmod +x $@
+	chmod 0755 $@
 
 LOVE := lib/love-$(LOVE_VERSION)/AppRun
 LIB += $(LOVE)
