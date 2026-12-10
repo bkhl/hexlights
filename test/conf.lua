@@ -2,10 +2,9 @@ love.conf = function(t)
     t.identity = "test"
     t.version = "11.5"
 
-    t.modules.event = true
-
     t.modules.audio = false
     t.modules.data = false
+    t.modules.event = false
     t.modules.font = false
     t.modules.graphics = false
     t.modules.image = false
