@@ -41,10 +41,6 @@ $(LOVE): $(LOVE_APPIMAGE)
 	rm -rf lib/love-$(LOVE_VERSION) && mv lib/squashfs-root lib/love-$(LOVE_VERSION)
 	touch $@
 
-LIB += lib/fennel.lua
-lib/fennel.lua:
-	curl -sSL https://fennel-lang.org/downloads/fennel-$(FENNEL_VERSION).lua -o $@
-
 
 ################################################################
 # Release build
