@@ -5,6 +5,6 @@
      ,...))
 
 (fn traceback [...]
-  `((. (require :lib.fennel) :traceback) ,...))
+  `((. (require :fennel) :traceback) ,...))
 
 {: if-dev : when-dev : traceback}
